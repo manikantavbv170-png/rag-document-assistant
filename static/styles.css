@@ -206,3 +206,15 @@ button { cursor: pointer; }
   .composer { width: calc(100% - 24px); }
   .bubble { max-width: 92%; }
 }
+
+/* Respect the hidden attribute even when a class sets display. */
+[hidden] { display: none !important; }
+
+.demo-banner {
+  margin: 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}

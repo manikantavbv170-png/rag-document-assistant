@@ -16,8 +16,12 @@ from pydantic import BaseModel, Field
 import rag
 
 BASE = Path(__file__).parent
-store = rag.VectorStore(embedder=rag.OllamaEmbedder())  # semantic search if nomic-embed-text is installed
-store.load_from_disk()
+PUBLIC_DEMO = rag.PUBLIC_DEMO
+# Public demo: no embedder (no Ollama calls) and only the built-in synthetic documents are loaded.
+store = rag.VectorStore(embedder=None if PUBLIC_DEMO else rag.OllamaEmbedder())  # semantic search if nomic-embed-text is installed
+store.load_from_disk(include_uploads=not PUBLIC_DEMO)
+
+READ_ONLY_DETAIL = "Uploads and deletions are disabled in the public demo."
 
 app = FastAPI(title="RAG Document Assistant", version="2.0.0")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -39,23 +43,30 @@ def index() -> str:
 
 @app.get("/api/health")
 def health() -> dict:
-    embed_status = rag.ollama_status(model=rag.EMBED_MODEL)
+    if PUBLIC_DEMO:
+        semantic = {"model": None, "available": False, "embedded_chunks": 0}
+    else:
+        embed_status = rag.ollama_status(model=rag.EMBED_MODEL)
+        semantic = {
+            "model": rag.EMBED_MODEL,
+            "available": embed_status["model_installed"],
+            "embedded_chunks": store.embedded_chunk_count(),
+        }
     return {
         "status": "ok",
         "default_provider": rag.DEFAULT_PROVIDER,
         "providers": provider_status(),
         "documents": len(store.list_documents()),
         "chunks": store.chunk_count(),
-        "semantic": {
-            "model": rag.EMBED_MODEL,
-            "available": embed_status["model_installed"],
-            "embedded_chunks": store.embedded_chunk_count(),
-        },
+        "semantic": semantic,
+        "mode": {"public_demo": PUBLIC_DEMO, "uploads_enabled": not PUBLIC_DEMO},
     }
 
 
 def provider_status() -> dict:
     """Report which providers are usable, without exposing secrets or keys."""
+    if PUBLIC_DEMO:
+        return {"extractive": {"available": True, "label": "Passages only (no LLM)", "note": ""}}
     ollama = rag.ollama_status()
     if not ollama["reachable"]:
         ollama_note = "Ollama not running"
@@ -87,7 +98,7 @@ def ask(body: AskRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     try:
         return rag.answer_question(body.question, store, provider, k=body.k, diagnostics=body.diagnostics,
-                                   rewrite=body.rewrite, history=body.history)
+                                   rewrite=body.rewrite and not PUBLIC_DEMO, history=body.history)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -105,6 +116,8 @@ def list_documents() -> dict:
 
 @app.post("/api/documents")
 async def upload_document(file: UploadFile = File(...)) -> JSONResponse:
+    if PUBLIC_DEMO:
+        raise HTTPException(status_code=403, detail=READ_ONLY_DETAIL)
     filename = rag.safe_filename(file.filename or "document")
     if store.is_builtin(filename):
         raise HTTPException(status_code=409, detail="A built-in sample document already uses this name. Rename the file and try again.")
@@ -121,6 +134,8 @@ async def upload_document(file: UploadFile = File(...)) -> JSONResponse:
 
 @app.delete("/api/documents/{name}")
 def delete_document(name: str) -> dict:
+    if PUBLIC_DEMO:
+        raise HTTPException(status_code=403, detail=READ_ONLY_DETAIL)
     name = rag.safe_filename(name)
     if store.is_builtin(name):
         raise HTTPException(status_code=403, detail="Built-in sample documents cannot be removed.")

@@ -61,7 +61,10 @@ SYSTEM_PROMPT = (
     "the answer, reply exactly: I couldn't find that in your documents."
 )
 # Local-first defaults: Ollama with gemma3:4b, falling back to passage-only mode.
-DEFAULT_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama").lower()
+# PUBLIC_DEMO=true: read-only public mode. Only built-in synthetic docs are loaded, uploads and
+# deletes are refused, and no model is called (extractive passages only).
+PUBLIC_DEMO = os.environ.get("PUBLIC_DEMO", "false").strip().lower() in ("1", "true", "yes", "on")
+DEFAULT_PROVIDER = "extractive" if PUBLIC_DEMO else os.environ.get("LLM_PROVIDER", "ollama").lower()
 OLLAMA_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "gemma3:4b")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
@@ -667,6 +670,8 @@ def ollama_status(base_url: Optional[str] = None, model: Optional[str] = None) -
 
 def get_provider(name: Optional[str] = None):
     """Pick a provider from the argument or LLM_PROVIDER (ollama | openai | extractive)."""
+    if PUBLIC_DEMO:
+        return ExtractiveProvider()  # no model or external API calls in public mode
     name = (name or DEFAULT_PROVIDER).lower()
     if name == "ollama":
         return OllamaProvider()

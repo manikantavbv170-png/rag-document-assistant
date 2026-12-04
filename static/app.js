@@ -182,12 +182,22 @@
       const preferred = providerInfo[data.default_provider];
       providerSel.value = preferred && preferred.available ? data.default_provider : "extractive";
       updateHint();
+      if (data.mode && data.mode.public_demo) applyDemoMode();
     } catch {
       providerHint.textContent = "Could not reach the server.";
     }
   }
 
   providerSel.addEventListener("change", updateHint);
+
+  // Read-only public demo: hide upload, explain the limits, and keep the extractive provider.
+  function applyDemoMode() {
+    $("demo-banner").hidden = false;
+    uploadZone.hidden = true;
+    $("chat-subtitle").textContent = "Read-only demo: answers come only from the built-in sample documents.";
+    $("empty-state").querySelector("p").textContent =
+      "Ask about the built-in sample documents. Uploads are disabled in this public demo.";
+  }
 
   async function loadDocuments() {
     const res = await fetch("/api/documents");

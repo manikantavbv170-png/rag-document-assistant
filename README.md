@@ -149,6 +149,20 @@ These are small, hand-written tests on three short documents. They are not a ben
 | `OLLAMA_EMBED_MODEL` | `nomic-embed-text` | Optional embedding model |
 | `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | `gemma3:4b` / `http://localhost:11434` | Ollama settings |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | unset / `gpt-4o-mini` | OpenAI settings |
+| `PUBLIC_DEMO` | `false` | Set to `true` for a read-only public demo (see below) |
+
+## Public demo mode
+
+Set `PUBLIC_DEMO=true` to run a read-only demo that is safe to expose publicly:
+
+- Only the three built-in synthetic documents in `docs/` are loaded. Files in `uploads/` are ignored.
+- Uploads and deletes return HTTP 403 on the server, not only in the UI.
+- Answers use the extractive provider only. Ollama, OpenAI, and query rewriting are disabled, and no model or embedding service is called.
+- The UI shows a read-only banner and hides the upload zone.
+
+With `PUBLIC_DEMO` unset, the app behaves as before. Tests: `python -m unittest test_public_demo` (9 tests, synthetic documents only). Run it in its own process, not with `test_retrieval`, because the mode is read at import time. These check the restrictions in the API. Browser checks covered the banner, the built-in question, and the cited answer. The mobile drawer, Enter key, and Render deployment have not been tested.
+
+Render environment variables for the demo: `PUBLIC_DEMO=true`, `LLM_PROVIDER=extractive`. Do not set `OPENAI_API_KEY`.
 
 ## Deploy
 
@@ -177,6 +191,7 @@ Tested on an Apple M5 MacBook Air (16 GB), Python 3.9 virtual environment, with 
 - Uploads: TXT, MD, and text-based PDF return 201. Empty text, a corrupted PDF, and an unsupported `.docx` return 400. A name that matches a built-in document returns 409. Re-uploading a name replaces the earlier version without duplicating chunks.
 - Questions about built-in and uploaded content return cited answers; off-topic questions are rejected.
 - Persistence: after a restart, uploaded documents reload from `uploads/`.
+- Public demo tests (`python -m unittest test_public_demo`): 9 tests, all passing.
 - Regression tests (`python -m unittest test_retrieval`): 13 tests on synthetic documents, all passing. They cover company and location names, possessives, stemming, section headings, generic verbs, follow-up joining, response metadata, multi-number citations such as `[1, 2]`, and off-topic rejection.
 - Evaluation on the built-in documents (`python eval.py`): 13 in-document and 4 unrelated questions. Results are reported per run; the Gemma run varies between runs.
 - Browser test (local server, Chrome): a cited answer to an in-document question, a follow-up question resolved from history, and an off-topic question rejected with "I couldn't find that in your documents." Sending used the Send button only.
