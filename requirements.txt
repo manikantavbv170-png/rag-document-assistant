@@ -1,5 +1,11 @@
-fastapi>=0.100
-uvicorn>=0.23
-python-multipart>=0.0.9   # file uploads
-pypdf>=4.0                 # PDF uploads
-openai>=1.0                # optional: only used when OPENAI_API_KEY is set
+# Pinned to the versions the app was tested with (Python 3.9 and 3.11 resolution checked).
+# Do not use open-ended ">=" pins: FastAPI 0.165+ bundles native OpenTelemetry telemetry
+# that calls opentelemetry-api's get_logger() positionally, which OpenTelemetry >=1.44
+# no longer accepts, causing HTTP 500 on every route.
+fastapi==0.128.8
+starlette==0.49.3
+uvicorn==0.39.0
+pydantic==2.13.5
+python-multipart==0.0.20   # file uploads
+pypdf==6.21.4              # PDF uploads
+openai==2.48.0             # optional: only used when OPENAI_API_KEY is set
