@@ -4,6 +4,11 @@ Upload PDF, TXT, or Markdown files and ask questions about them. Answers cite th
 
 Runs fully locally by default: answers come from a free local model (**Ollama**, `gemma3:4b`). If Ollama is not running, it falls back to showing the matching passages. **OpenAI** is an optional paid provider.
 
+## Live demo vs. full app
+
+- **[Live demo](https://rag-document-assistant-np94.onrender.com/)** is a read-only public copy (`PUBLIC_DEMO=true`, `LLM_PROVIDER=extractive`). It answers only from three built-in synthetic sample documents, returns passages with citations, and calls no AI model. Uploads and deletes return 403. It runs on Render's free tier, so the first visit after idle may take a minute to wake up.
+- **Full app** (this repository, run locally) adds document upload, local Ollama answers with `gemma3:4b`, and optional embeddings. Private documents stay on your machine.
+
 ## Architecture
 
 ```
