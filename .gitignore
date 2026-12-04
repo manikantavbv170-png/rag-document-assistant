@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Private data: user uploads (includes personal resumes) and any PDFs
+uploads/
+*.pdf
+
+# Secrets and local settings
+.env
+.env.*
+*.key
+*.pem
+
+# Local caches, logs, and scratch files
+index_cache/
+.test_fixtures/
+*.log
+*.bak
+*.tmp
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,19 @@
+[
+  {"question": "What is retrieval-augmented generation?", "source": "rag_basics.md", "keywords": ["retrieve", "external"]},
+  {"question": "Why do RAG systems cite their sources?", "source": "rag_basics.md", "keywords": ["verify", "citation"]},
+  {"question": "How are documents split into chunks before indexing?", "source": "rag_basics.md", "keywords": ["chunk", "words"]},
+  {"question": "What should a RAG system do when no passage answers the question?", "source": "rag_basics.md", "keywords": ["not know", "guess"]},
+  {"question": "Why is retrieval useful when knowledge changes often?", "source": "rag_basics.md", "keywords": ["change"]},
+  {"question": "What does a vector database store?", "source": "vector_databases.md", "keywords": ["embeddings", "meaning"]},
+  {"question": "What is approximate nearest neighbor search?", "source": "vector_databases.md", "keywords": ["accuracy", "faster"]},
+  {"question": "What is hybrid search?", "source": "vector_databases.md", "keywords": ["keyword", "vector"]},
+  {"question": "Why does metadata filtering matter for access control?", "source": "vector_databases.md", "keywords": ["allowed", "read"]},
+  {"question": "What are the stages of a data pipeline?", "source": "data_pipelines.md", "keywords": ["ingestion", "loading"]},
+  {"question": "Why should pipeline jobs be idempotent?", "source": "data_pipelines.md", "keywords": ["twice", "duplicate"]},
+  {"question": "Which tool schedules pipeline stages and retries failed tasks?", "source": "data_pipelines.md", "keywords": ["Airflow"]},
+  {"question": "What should monitoring track in a pipeline?", "source": "data_pipelines.md", "keywords": ["row counts", "freshness"]},
+  {"question": "How do I make a pitch for a new restaurant?", "unrelated": true},
+  {"question": "What is the capital of France?", "unrelated": true},
+  {"question": "How do I bake sourdough bread at home?", "unrelated": true},
+  {"question": "Who won the 2018 football world cup?", "unrelated": true}
+]

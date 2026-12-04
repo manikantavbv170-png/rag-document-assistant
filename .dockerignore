@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.test_fixtures/
+uploads/
+*.pdf
+.env
+.env.*
+*.log
+.DS_Store
+.git/

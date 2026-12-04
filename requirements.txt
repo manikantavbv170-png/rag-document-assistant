@@ -1,0 +1,5 @@
+fastapi>=0.100
+uvicorn>=0.23
+python-multipart>=0.0.9   # file uploads
+pypdf>=4.0                 # PDF uploads
+openai>=1.0                # optional: only used when OPENAI_API_KEY is set
